@@ -1,0 +1,5 @@
+Aperçu local uniquement
+Page : http://127.0.0.1:5173/#/admin
+Email : equipe@gamedays.local
+Mot de passe : aUOU02zl2KTrrTvK
+Ne pas utiliser ces accès en production.

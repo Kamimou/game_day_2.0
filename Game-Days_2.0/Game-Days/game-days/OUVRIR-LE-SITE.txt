@@ -1,0 +1,17 @@
+COMMENT OUVRIR GAME DAY
+
+1. Extrais toute l'archive Game-Days.zip.
+2. Ouvre le dossier game-days.
+3. Double-clique sur Lancer-le-site.cmd.
+4. Garde la fenetre ouverte et visite http://127.0.0.1:5173/
+
+Ne double-clique pas sur index.html : React et l'API ont besoin du serveur.
+
+Si le lanceur indique que Node.js manque, installe Node.js 24 depuis
+https://nodejs.org puis relance Lancer-le-site.cmd.
+
+Pour l'admin : ouvre http://127.0.0.1:5173/#/admin
+Les identifiants sont generes au premier lancement dans
+preview/ACCES-ADMIN-LOCAL.txt.
+
+Cet apercu est local. La publication sur AlwaysData est expliquee dans README.md.

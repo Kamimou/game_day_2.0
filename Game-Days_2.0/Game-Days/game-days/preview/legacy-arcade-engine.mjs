@@ -1,0 +1,70 @@
+export const MAX_TICKS = 18000;
+export function createGame(seed) {
+  return { seed: seed >>> 0, tick: 0, spawn: 0, items: [], score: 0, x: 500, finished: false };
+}
+function random(game) {
+  game.seed = (Math.imul(game.seed, 1664525) + 1013904223) >>> 0;
+  return game.seed / 4294967296;
+}
+export function stepGame(game, x) {
+  if (game.finished) return;
+  game.x = Math.max(30, Math.min(970, Math.round(x)));
+  const elapsed = game.tick / 60;
+  game.spawn++;
+  if (game.spawn >= Math.round((0.4 - Math.min(elapsed * 0.0035, 0.19)) * 60)) {
+    game.spawn = 0;
+    game.items.push({ x: random(game) * 740 + 30, y: -30, bonus: random(game) < 0.28 });
+  }
+  for (const item of game.items) {
+    item.y += (170 + Math.min(elapsed * 6, 300)) / 60;
+    if (Math.abs(item.x - game.x * 0.8) < 28 && Math.abs(item.y - 419) < 25) {
+      item.y = 600;
+      if (item.bonus) game.score += 100;
+      else {
+        game.finished = true;
+        break;
+      }
+    }
+  }
+  game.items = game.items.filter((item) => item.y < 530);
+  if (!game.finished) game.score += 10 / 60;
+  game.tick++;
+  if (game.tick >= MAX_TICKS) game.finished = true;
+}
+export function verifyReplay(seed, inputs, ticks) {
+  if (
+    !Number.isInteger(ticks) ||
+    ticks < 1 ||
+    ticks > MAX_TICKS ||
+    !Array.isArray(inputs) ||
+    inputs.length < 1 ||
+    inputs.length > MAX_TICKS
+  )
+    throw Error('Replay invalide');
+  let previous = -1;
+  for (const entry of inputs) {
+    if (
+      !Array.isArray(entry) ||
+      entry.length !== 2 ||
+      !Number.isInteger(entry[0]) ||
+      entry[0] <= previous ||
+      entry[0] >= ticks ||
+      !Number.isInteger(entry[1]) ||
+      entry[1] < 30 ||
+      entry[1] > 970
+    )
+      throw Error('Replay invalide');
+    previous = entry[0];
+  }
+  if (inputs[0][0] !== 0) throw Error('Replay invalide');
+  const game = createGame(seed);
+  let index = 0,
+    x = 500;
+  for (let tick = 0; tick < ticks; tick++) {
+    if (inputs[index]?.[0] === tick) x = inputs[index++][1];
+    stepGame(game, x);
+    if (game.finished && tick !== ticks - 1) throw Error('Replay terminé trop tôt');
+  }
+  if (!game.finished) throw Error('Partie non terminée');
+  return Math.floor(game.score);
+}
